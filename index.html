@@ -254,6 +254,7 @@ main,#start{background-color:#0d6f8c;background-image:radial-gradient(ellipse at
 <button id="story" style="--k:#e79a14"><span class="ic">👑</span><b>القصة</b><small>خريطة أوراثيا · 8 فصول</small><em>▶ العب</em></button>
 <button id="easy" style="--k:#2f9e44"><span class="ic">🙂</span><b>سهل</b><small>للتمرين</small><em>▶ العب</em></button>
 <button id="hard" style="--k:#d6303f"><span class="ic">🔥</span><b>صعب</b><small>للمحترفين</small><em>▶ العب</em></button>
+<button id="chaos" style="--k:#e8590c"><span class="ic">🌀</span><b>فوضى</b><small>بلا جاذبية ولا منطق</small><em>▶ العب</em></button>
 <button id="two" style="--k:#1c7ed6"><span class="ic">👥</span><b>لاعبين</b><small>على نفس الجهاز</small><em>▶ العب</em></button>
 <button id="cup" style="--k:#7b3fc4"><span class="ic">🏆</span><b>بطولة</b><small>خصوم بلا نهاية</small><em>▶ العب</em></button>
 </div>
@@ -500,14 +501,14 @@ function paint(){
 }
 function look(n){viewing=n;wish=null;paint();$('smsg').textContent=save.chars.includes(n)?EL[n].name+': '+EL[n].info:'🔒 '+EL[n].name+' سعره '+EL[n].price+' 🪙 — اضغط عالمربع الأول مرتين لتشتريه'}
 
-const MODES=['story','easy','hard','two','cup'];
+const MODES=['story','easy','hard','chaos','two','cup'];
 let sel=0,swipeX=null,swiped=false;
 function carousel(){
  MODES.forEach((id,i)=>{let o=(i-sel+MODES.length)%MODES.length;if(o>MODES.length/2)o-=MODES.length;
   const b=$(id),a=Math.abs(o),gap=Math.min(175,($('menu').clientWidth||800)/5.4);
   b.style.transform='translateX('+(-o*gap-(o?Math.sign(o)*22:0))+'px) scale('+(a===0?1:a===1?.74:.58)+')';
   b.style.zIndex=5-a;b.style.opacity=a===0?1:a===1?.9:.6;b.classList.toggle('on',!a)});
- const p=save.story&&save.story.v===2?save.story:null;$('story').querySelector&&($('story').querySelector('small').textContent=p?'تابع: '+CH[p.ch].name:'خريطة أوراثيا · 8 فصول');
+ const p=save.story&&save.story.v===2?save.story:null;$('story').querySelector&&($('story').querySelector('small').textContent=p?((p.top||0)>=CH.length?'كل الفصول مفتوحة':'تابع: '+CH[p.ch].name):'خريطة أوراثيا · 8 فصول');
 }
 function turn(d){sel=(sel+d+MODES.length)%MODES.length;tone(500,700,.08,'triangle',.12);carousel()}
 $('mnext').onclick=()=>turn(1);$('mprev').onclick=()=>turn(-1);
@@ -523,11 +524,13 @@ $('menu').addEventListener('pointerdown',e=>{swipeX=along(e);swiped=false});
 addEventListener('pointerup',e=>{if(swipeX===null)return;const d=along(e)-swipeX;swipeX=null;if(Math.abs(d)>35){swiped=true;turn(d>0?1:-1)}});
 addEventListener('keydown',e=>{if($('start').hidden)return;if(e.code==='ArrowLeft')turn(1);if(e.code==='ArrowRight')turn(-1)});
 addEventListener('resize',carousel);
-$('easy').onclick=()=>go(()=>start('easy'));$('hard').onclick=()=>go(()=>start('hard'));$('two').onclick=()=>go(()=>start('two'));
+$('easy').onclick=()=>go(()=>start('easy'));$('hard').onclick=()=>go(()=>start('hard'));$('two').onclick=()=>go(()=>start('two'));$('chaos').onclick=()=>go(()=>start('chaos'));
 $('oagain').onclick=()=>{$('over').hidden=true;go(()=>fight(pick[0]))};
 $('ohome').onclick=()=>{$('over').hidden=true;go(()=>show('start'))};
 const cine=document.getElementById('cinec').getContext('2d');cine.scale(4,4);
 let cineAt=null;
+// the intro plays only on the very first launch
+if(save.seen||save.tut)document.getElementById('cine').hidden=true;else{save.seen=1;persist()}
 const endCine=()=>{$('cine').hidden=true};
 $('cskip').onclick=endCine;
 function film(){
@@ -664,22 +667,22 @@ const CH=[
    {say:['الظل: فات الأوان... لقد انفتحت البوابة.','الفناء: أنا أول السحر، وأنا آخره.','موج: جاء حكام الممالك الست! إنهم يمنحوننا قواهم.','الظل: كنت مخطئاً... سأمسك ظلاله ما استطعت. اضربوه الآن!'],
     team:true,foes:[F(9,{name:'الفناء',hp:420,atk:.65,sp:1.2,boss:true,void:true,big:true})]}],
   end:['لهيب: انتهى الأمر. عاد الفناء إلى سجنه.','الظل: ظننت أن العالم لا يتغير، فأثبتم خطئي.','الحكيم: اتحدت الشعوب الستة أخيراً، وأشرقت أوراثيا من جديد.']}];
-let ch=0,stepN=0,crystals=[];
+let ch=0,topCh=0,stepN=0,crystals=[];
 let talk=[],talkAt=0,after=null;
 function say(){const [who,...rest]=talk[talkAt].split(': ');$('swho').textContent=who;$('stext').textContent=rest.join(': ')}
 function chat(lines,then){talk=lines;talkAt=0;after=then;paused=true;release();$('talk').hidden=false;say()}
 $('snext').onclick=()=>{if(++talkAt<talk.length)return say();$('talk').hidden=true;paused=false;release();const f=after;after=null;if(f)f()};
-function keep(){save.story={v:2,ch,up:{...up},upPick};persist()}
-function load(){const p=save.story&&save.story.v===2?save.story:null;ch=p?p.ch:0;up=p?{...p.up}:{hp:0,spd:0,pow:0};upPick=!!p&&p.upPick}
+function keep(){save.story={v:2,ch,top:topCh,up:{...up},upPick};persist()}
+function load(){const p=save.story&&save.story.v===2?save.story:null;ch=p?p.ch:0;topCh=p?(p.top===undefined?p.ch:p.top):0;up=p?{...p.up}:{hp:0,spd:0,pow:0};upPick=!!p&&p.upPick}
 function openMap(msg){
  state='menu';mode='story';release();show('map');
- $('mmsg').textContent=msg||(upPick?'اختر تطويراً لأبطالك':ch===0?'ابدأ رحلتك من الغابة المظلمة':'الوجهة التالية: '+CH[ch].name);
+ $('mmsg').textContent=msg||(upPick?'اختر تطويراً لأبطالك':topCh>=CH.length?'أنقذت أوراثيا! اختر أي فصل لتلعبه من جديد':ch===0&&topCh===0?'ابدأ رحلتك من الغابة المظلمة':'الوجهة التالية: '+CH[ch].name);
  $('ups').hidden=!upPick;
  document.querySelectorAll('#ups button').forEach(b=>b.hidden=up[b.dataset.u]>=({hp:8,spd:3,pow:5})[b.dataset.u]);
- nodes.forEach((b,i)=>{b.className='node'+(i<ch?' done':i===ch?' now':' lock');b.disabled=i!==ch||upPick;b.querySelector&&(b.querySelector('i').textContent=i<ch?'✅':i===ch?CH[i].ic:'🔒')});
+ nodes.forEach((b,i)=>{b.className='node'+(i<topCh?' done':i===topCh?' now':' lock');b.disabled=i>topCh||upPick;b.querySelector&&(b.querySelector('i').textContent=i<topCh?'✅':i===topCh?CH[i].ic:'🔒')});
 }
 const nodes=CH.map((c,i)=>{const b=document.createElement('button');b.innerHTML='<i></i><span>'+c.name+'</span>';b.style.left=c.x+'%';b.style.top=c.y+'%';
- b.onclick=()=>{if(i!==ch||upPick)return;stepN=0;if(c.hero===null)go(()=>{mode='story';choose(0,'')});else{pick[0]=c.hero;runStep()}};
+ b.onclick=()=>{if(i>topCh||upPick)return;ch=i;stepN=0;if(c.hero===null)go(()=>{mode='story';choose(0,'')});else{pick[0]=c.hero;runStep()}};
  $('nodes').appendChild(b);return b});
 $('mapline').setAttribute('points',CH.map(c=>c.x*10+','+c.y*4).join(' '));
 function runStep(){const run=()=>storyStep(CH[ch].steps[stepN]);if(wiping)run();else go(run)}
@@ -688,7 +691,7 @@ function storyStep(st){
  const c=CH[ch],hero=c.hero===null?pick[0]:c.hero;pick[0]=hero;
  P=[mk(0,hero,W/2-150,0,{sk:save.eq[hero]||0,hp:Math.round((EL[hero].hp+30*up.hp)*2.5)})];
  if(st.team)HEROES.filter(e=>e!==hero).forEach((e,n)=>P.push(mk(P.length,e,W/2-190-n*32,0,{hp:240,atk:.75,ally:true,sk:save.eq[e]||0})));
- (st.foes||[]).forEach((f,n)=>P.push(mk(P.length,f.e,W/2+140+n*(st.foes.length>2?42:90),1,{...f,hp:Math.round(f.hp*(ch?2:2.5))})));
+ (st.foes||[]).forEach((f,n)=>P.push(mk(P.length,f.e,W/2+140+n*(st.foes.length>2?42:90),1,{...f,hp:Math.round(f.hp*(f.void?9:3)),atk:f.atk*(f.void?1.6:1.3)})));
  arena=c.arena;enter();
  crystals=st.collect?[[77,118],[205,74],[337,118],[477,118],[605,74],[737,118]].map(([x,y])=>({x,y})):[];
  if(st.collect)clock=60*st.collect;
@@ -699,8 +702,10 @@ function storyStep(st){
 }
 function next(){const c=CH[ch];if(stepN<c.steps.length)return runStep();
  chat(c.end,()=>{
-  if(ch===CH.length-1){ch=0;up={hp:0,spd:0,pow:0};upPick=false;save.story=null;save.coins+=100;persist();SFX.win();return go(()=>openMap('👑 أنقذت أوراثيا! +100 عملة'))}
-  ch++;upPick=up.hp<8||up.spd<3||up.pow<5;keep();go(()=>openMap());
+  if(ch<topCh){keep();return go(()=>openMap('✅ خلصت الفصل من جديد'))}
+  topCh++;
+  if(topCh>=CH.length){save.coins+=100;keep();SFX.win();return go(()=>openMap('👑 أنقذت أوراثيا! +100 عملة. كل الفصول مفتوحة'))}
+  ch=topCh;upPick=up.hp<8||up.spd<3||up.pow<5;keep();go(()=>openMap());
  });
 }
 function storyOver(){
@@ -760,9 +765,10 @@ function punch(p){
 function impact(x,y,c,size,d){fx.push({type:'star',x,y,c,size,rot:Math.random()*3,life:14,max:14});if(d)fx.push({type:'slash',x,y,c,d,life:10,max:10})}
 function burst(x,y,c,n,sq){for(let k=0;k<n;k++)bits.push({x,y,vx:Math.random()*5-2.5,vy:Math.random()*5-3,life:25,c,sq})}
 function fire(p,big){
- const el=EL[p.e],foe=foeOf(p);p.cd=big?50:el.cd;p.cast=big?26:14;
- const base={team:p.team,o:p.i,e:p.e,big,x:p.x+p.dir*20,y:p.y-27,vx:p.dir*el.v,vy:0,r:el.r,dmg:el.dmg,age:0};
+ const se=mode==='chaos'?ROSTER[Math.floor(Math.random()*ROSTER.length)]:p.e,el=EL[se],foe=foeOf(p);p.cd=big?50:el.cd;p.cast=big?26:14;
+ const base={team:p.team,o:p.i,e:se,big,x:p.x+p.dir*20,y:p.y-27,vx:p.dir*el.v,vy:0,r:el.r,dmg:el.dmg,age:0};
  burst(base.x,base.y,el.hi,big?20:6);big?SFX.big():SFX[el.id]();
+ if(mode==='chaos'&&!big){base.vy=Math.random()*5-2.5;base.vx*=.5+Math.random();base.r=4+Math.random()*14;base.wob=Math.random()<.4}
  if(!big)return shots.push(base);
  shake=10;
  if(p.void){[-90,-30,30,90].forEach((dx,k)=>shots.push({...base,x:Math.max(12,Math.min(W-12,foe.x+dx)),y:-20-k*40,vx:0,vy:2,r:13,dmg:14,rock:true}));return}
@@ -784,6 +790,7 @@ function ai(me){
   if(me.guard>0){me.guard--;k.block=true;return k}
  }
  const d=foe.x-me.x,threat=shots.find(s=>s.team!==me.team&&Math.abs(s.x-me.x)<(hard?75:55)&&(s.rock||(me.x-s.x)*s.vx>0));
+ if(mode==='chaos'&&(foe.y<me.y-15||Math.random()<.03))k.jump=true;
  if(threat&&threat.rock){k[threat.x>me.x?'left':'right']=hard||Math.random()<.5}
  else if(Math.abs(d)>190)k[d<0?'left':'right']=true;
  else if(Math.abs(d)<80)k[d<0?'right':'left']=true;
@@ -806,6 +813,16 @@ function ai(me){
   else if(Math.abs(d)<50&&foe.jab>0&&Math.random()<.1*q){k.dash=true;k.left=d>0;k.right=d<0}
  }
  return k;
+}
+function chaos(){
+ const say=s=>texts.push({x:cam.x,y:FLOOR-130,s,life:80,c:'#ffd54a'});
+ if(t%420===210){
+  const n=Math.floor(Math.random()*4);SFX.big();shake=8;
+  if(n===0){const [a,b]=P,x=a.x,y=a.y;a.x=b.x;a.y=b.y;b.x=x;b.y=y;say('تبديل أماكن!')}
+  else if(n===1){for(let i=0;i<9;i++){const e=ROSTER[Math.floor(Math.random()*ROSTER.length)];shots.push({team:2,o:1,e,big:false,x:40+Math.random()*(W-80),y:-20-i*30,vx:Math.random()*2-1,vy:2,r:9,dmg:6,rock:true,age:0})}say('مطر العناصر!')}
+  else if(n===2){P.forEach(p=>p.en=100);say('خارقة للكل!')}
+  else{P[0].rev=240;say('الأزرار انعكست!')}
+ }
 }
 function traps(){
  const kind=ARENAS[arena].trap;
@@ -917,22 +934,26 @@ function step(){
   let moving=false;
   if(!p.block){
    const sp=i?(mode==='easy'?1.6:mode==='story'?p.sp||2.2:mode==='cup'?2.1:2.6):2.6+boost(i,'spd')*.5;
-   if(k.left){p.x-=sp;moving=true}if(k.right){p.x+=sp;moving=true}
-   if(k.jump&&p.g){p.g=false;p.vy=-8.4;SFX.jump();burst(p.x,FLOOR,'#8b7f73',6)}
+   if(mode==='chaos'){const ax=(k.left?-1:0)+(k.right?1:0),dirx=p.rev>0?-ax:ax;p.sx=Math.max(-7,Math.min(7,(p.sx||0)+dirx*.28));moving=!!ax}
+   else{if(k.left){p.x-=sp;moving=true}if(k.right){p.x+=sp;moving=true}}
+   if(mode==='chaos'){if(k.jump){p.vy=Math.max(-5.5,p.vy-.75);p.g=false;if(t%5===0)burst(p.x,p.y,'#ffffff',2)}}
+   else if(k.jump&&p.g){p.g=false;p.vy=-8.4;SFX.jump();burst(p.x,FLOOR,'#8b7f73',6)}
    if(k.special&&p.en>=100&&p.cd<=0){p.en=0;fire(p,true)}
    else if(k.punch&&p.cd<=0)punch(p);
    else if(k.shoot&&p.cd<=0)fire(p,false);
   }
   p.walk=moving?p.walk+.3:0;
   p.x=Math.max(16,Math.min(W-16,p.x+p.kb));p.kb*=.82;
-  const py=p.y;p.vy+=.42;p.y+=p.vy;p.g=false;
+  if(mode==='chaos'){p.rev--;p.x+=p.sx||0;p.sx=(p.sx||0)*.99;if(p.x<=16||p.x>=W-16)p.sx*=-.8;p.x=Math.max(16,Math.min(W-16,p.x));if(p.y<FLOOR-95&&p.vy<0)p.vy=Math.abs(p.vy)*.7}
+  const py=p.y;p.vy+=mode==='chaos'?.05:.42;if(mode==='chaos')p.vy*=.99;p.y+=p.vy;p.g=false;
   if(p.vy>=0)for(const [x,y,w] of ARENAS[arena].plats)if(py<=y&&p.y>=y&&p.x>x-8&&p.x<x+w+8){p.y=y;p.vy=0;p.g=true}
   if(p.y>=FLOOR){p.y=FLOOR;p.vy=0;p.g=true}
   p.en=Math.min(100,p.en+.08);
  });
- pickups();traps();
+ pickups();traps();if(mode==='chaos'&&state==='play')chaos();
  shots.forEach(s=>{
   s.x+=s.vx;s.y+=s.vy;s.age++;if(s.rock)s.vy+=.12;
+  if(mode==='chaos'){if(s.wob)s.y+=Math.sin(s.age/4)*4;if(!s.rock&&(s.y<40||s.y>FLOOR-6))s.vy=s.y<40?Math.abs(s.vy):-Math.abs(s.vy);if(s.age>400)s.dead=true}
   if(t%2)burst(s.x-s.vx*2,s.y,EL[s.e].c,s.big?2:1,s.e===2);
   if(s.rock&&s.y>=FLOOR-4){s.dead=true;shake=8;burst(s.x,FLOOR,'#a58a68',14,true)}
  });
