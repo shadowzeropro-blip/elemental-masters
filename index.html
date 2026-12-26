@@ -312,7 +312,7 @@ main,#start{background-color:#0d6f8c;background-image:radial-gradient(ellipse at
 <div id="cine"><canvas id="cinec" width="1600" height="800" aria-label="مقدمة اللعبة"></canvas><button id="cskip">تخطّي ⏭</button></div>
 <div id="party" hidden><div class="pbox"><strong>🎉 مبروك! 🎉</strong><canvas id="pcan" width="440" height="360" aria-label="الزي الجديد"></canvas><h3 id="ptitle"></h3><p id="pname"></p><button id="pok">تمام</button></div></div>
 <section class="screen" id="game" hidden>
-<div class="arena"><canvas id="c" width="2080" height="1000" aria-label="ساحة القتال"></canvas></div>
+<div class="arena"><canvas id="c" width="1560" height="750" aria-label="ساحة القتال"></canvas></div>
 <button id="quit" aria-label="خروج">✕</button>
 <button id="pause" aria-label="إيقاف مؤقت">⏸</button>
 <button id="mute" aria-label="كتم الصوت">🔊</button>
@@ -326,7 +326,7 @@ main,#start{background-color:#0d6f8c;background-image:radial-gradient(ellipse at
 </main>
 <script>
 let g;
-const main=document.getElementById('c').getContext('2d');main.scale(4,4);
+const main=document.getElementById('c').getContext('2d');main.scale(3,3);
 const hero=document.getElementById('hero').getContext('2d');hero.scale(4,4);
 const $=id=>document.getElementById(id);
 const FLOOR=205,W=800,VW=520;
@@ -426,6 +426,9 @@ function show(id){coinsUI();if(id==='start')setTimeout(carousel,0);$('app').scro
 const coinsUI=()=>[0,1,2,3,4].forEach(i=>$('coins'+i).textContent='🪙 '+save.coins);
 let wiping=false;
 function go(fn){if(wiping)return;wiping=true;$('wipe').classList.add('on');tone(300,900,.25,'sine',.1);setTimeout(()=>{try{fn()}finally{$('wipe').classList.remove('on');wiping=false}},320)}
+document.addEventListener('click',()=>{const d=document.documentElement;
+ if(matchMedia('(pointer:coarse)').matches&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+},true);
 const TASKS=[{id:'win',t:'اربح 3 جولات ضد الكمبيوتر',need:3,prize:20},{id:'hard',t:'اربح جولة عالصعب',need:1,prize:30},{id:'cup',t:'اهزم خصمين بالبطولة',need:2,prize:30}];
 function daily(){const d=new Date().toDateString();if(!save.daily||save.daily.d!==d)save.daily={d,n:{}};return save.daily.n}
 function track(id){const n=daily(),k=TASKS.find(x=>x.id===id);if((n[id]||0)>=k.need)return;n[id]=(n[id]||0)+1;if(n[id]===k.need){save.coins+=k.prize;texts.push({x:W/2,y:90,s:'خلصت مهمة! +'+k.prize,life:90,c:'#7ccf5a'})}persist()}
@@ -679,13 +682,13 @@ const nodes=CH.map((c,i)=>{const b=document.createElement('button');b.innerHTML=
  b.onclick=()=>{if(i!==ch||upPick)return;stepN=0;if(c.hero===null)go(()=>{mode='story';choose(0,'')});else{pick[0]=c.hero;runStep()}};
  $('nodes').appendChild(b);return b});
 $('mapline').setAttribute('points',CH.map(c=>c.x*10+','+c.y*4).join(' '));
-function runStep(){go(()=>storyStep(CH[ch].steps[stepN]))}
+function runStep(){const run=()=>storyStep(CH[ch].steps[stepN]);if(wiping)run();else go(run)}
 function mk(i,e,x,team,o){const hp=(o&&o.hp)||EL[e].hp;return Object.assign({i,e,team,sk:0,x,y:FLOOR,vy:0,kb:0,dir:team?-1:1,hp,max:hp,en:0,cd:team?40:0,hurt:0,cast:0,walk:0,block:false,g:true,sh:100,broken:0,bt:0,dash:0,dcd:0,combo:0,ct:0,frz:0},o||{},{hp,max:hp})}
 function storyStep(st){
  const c=CH[ch],hero=c.hero===null?pick[0]:c.hero;pick[0]=hero;
- P=[mk(0,hero,W/2-150,0,{sk:save.eq[hero]||0,hp:EL[hero].hp+30*up.hp})];
- if(st.team)HEROES.filter(e=>e!==hero).forEach((e,n)=>P.push(mk(P.length,e,W/2-190-n*32,0,{hp:95,atk:.75,ally:true,sk:save.eq[e]||0})));
- (st.foes||[]).forEach((f,n)=>P.push(mk(P.length,f.e,W/2+140+n*(st.foes.length>2?42:90),1,f)));
+ P=[mk(0,hero,W/2-150,0,{sk:save.eq[hero]||0,hp:Math.round((EL[hero].hp+30*up.hp)*2.5)})];
+ if(st.team)HEROES.filter(e=>e!==hero).forEach((e,n)=>P.push(mk(P.length,e,W/2-190-n*32,0,{hp:240,atk:.75,ally:true,sk:save.eq[e]||0})));
+ (st.foes||[]).forEach((f,n)=>P.push(mk(P.length,f.e,W/2+140+n*(st.foes.length>2?42:90),1,{...f,hp:Math.round(f.hp*(ch?2:2.5))})));
  arena=c.arena;enter();
  crystals=st.collect?[[77,118],[205,74],[337,118],[477,118],[605,74],[737,118]].map(([x,y])=>({x,y})):[];
  if(st.collect)clock=60*st.collect;
@@ -859,7 +862,7 @@ function gameOver(){
 function finish(){
  if(mode==='cup')return gameOver();
  if(mode==='story'){state='menu';
-  if(P[0].hp<=0){ch=0;up={hp:0,spd:0,pow:0};upPick=false;save.story=null;persist();return go(()=>openMap('💀 سقط البطل... تبدأ الرحلة من جديد'))}
+  if(P[0].hp<=0){stepN=0;return go(()=>openMap('💀 سقط البطل... أعد المحاولة من بداية الفصل: '+CH[ch].name))}
   stepN++;return next()}
  const dead=P.filter(p=>p.hp<=0);
  if(dead.length===2)return choose(0,'تعادل! عيدوا الجولة');
@@ -1111,6 +1114,11 @@ function scenery(n){
   for(let i=0;i<10;i++){g.globalAlpha=.5+.5*Math.sin(t/15+i);circle((i*89)%400+Math.sin(t/30+i)*12,90+(i*31)%90,1.6,'#eaff8f')}g.globalAlpha=1;
  }
  g.restore()}
+ if(!groundCache[n]){const cv=document.createElement('canvas');cv.width=(W+400)*2;cv.height=336;const old=g;g=cv.getContext('2d');g.scale(2,2);g.translate(200,8-FLOOR);ground(A);g=old;groundCache[n]=cv}
+ g.drawImage(groundCache[n],-200,FLOOR-8,W+400,168);
+}
+const groundCache={};
+function ground(A){
  const [c0,c1,c2,c3]=A.ground;
  g.fillStyle=c0;g.fillRect(-200,FLOOR,W+400,160);g.fillStyle=c1;g.fillRect(-200,FLOOR+20,W+400,140);
  for(let row=0;row<6;row++)for(let i=-5;i<W/46+5;i++){g.fillStyle=(i+row+9)%3?c2:c3;g.beginPath();g.roundRect(i*46+(row%2)*23,FLOOR+9+row*14,42,11,4);g.fill()}
@@ -1244,7 +1252,7 @@ function draw(){
   bits.forEach(b=>{g.globalAlpha=b.life/25;if(b.sq){g.fillStyle=b.c;g.fillRect(b.x-2,b.y-2,5,5)}else circle(b.x,b.y,2.3,b.c)});g.globalAlpha=1;
   g.font='400 18px Lalezar,Cairo';g.textAlign='center';texts.forEach(x=>{g.direction=x.s[0]==='-'||x.s[0]==='+'?'ltr':'rtl';g.fillStyle=x.c;g.fillText(x.s,x.x,x.y)});g.direction='rtl';
   g.restore();
-  const v=g.createRadialGradient(VW/2,125,150,VW/2,125,330);v.addColorStop(0,'#0000');v.addColorStop(1,'#0007');g.fillStyle=v;g.fillRect(0,0,VW,250);
+  
   if(slow){g.fillStyle='#000';g.fillRect(0,0,VW,22);g.fillRect(0,228,VW,22)}else if(mode!=='story')P.forEach(bar);else{bar(P[0]);const f=P.filter(p=>p.team);if(f.length===1)bar(f[0]);else if(f.length){g.fillStyle='#fff';g.font='700 14px Cairo';g.textAlign='right';g.fillText('الأعداء: '+f.filter(p=>p.hp>0).length,VW-14,22)}else if(crystals.length){g.fillStyle='#e6dcff';g.font='700 14px Cairo';g.textAlign='right';g.fillText('💎 البلورات: '+(6-crystals.length)+' / 6',VW-14,22)}}
   if(state!=='ko')g.fillStyle=clock<600&&mode!=='cup'?'#ff6b6b':'#fff';g.font='400 22px Lalezar,Cairo';g.textAlign='center';if(state!=='ko'&&(mode!=='story'||crystals.length))g.fillText(mode==='cup'?'⚔ '+cup.n:Math.ceil(Math.max(0,clock)/60),VW/2,72);
   if(paused&&$('tut').hidden&&$('talk').hidden&&$('puz').hidden){g.fillStyle='#000a';g.fillRect(0,0,VW,250);g.fillStyle='#fff';g.font='400 40px Lalezar,Cairo';g.fillText('إيقاف مؤقت',VW/2,130)}
@@ -1253,7 +1261,7 @@ function draw(){
    if(state==='intro'&&mode!=='two'&&mode!=='story'){g.font='400 22px Lalezar,Cairo';g.fillText(mode==='cup'?'اصمد قد ما تقدر!':'الكمبيوتر اختار '+EL[P[1].e].name,VW/2,145)}}
  }
 }
-let last=performance.now(),acc=0;
+let last=performance.now(),acc=0,slowMs=16,low=false;
 const pc=$('pcan').getContext('2d');if(pc.scale)pc.scale(2,2);
 function celebrate(){
  if(!prize)return;t++;g=pc;g.clearRect(0,0,220,180);
@@ -1262,7 +1270,8 @@ function celebrate(){
  fighter({e:prize.n,sk:prize.k,x:110,y:FLOOR,dir:1,hp:100,hurt:0,cast:(t-prize.born)%90<14?14-(t-prize.born)%90:0,walk:0});g.restore();
  for(let i=0;i<34;i++){g.fillStyle=['#ffd54a','#ff6a2b','#2fb8ff','#7ccf5a','#ff7ab6'][i%5];g.fillRect((i*67)%220+Math.sin(t/12+i)*6,(i*41+t*1.6)%190-6,4,6)}
 }
-function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=16.66){step();acc-=16.66}draw();celebrate();requestAnimationFrame(loop)}
+function loop(now){const gap=Math.min(100,now-last);acc+=gap;last=now;let n=0;while(acc>=16.66){step();acc-=16.66;n++}if(n){draw();celebrate()}
+ if(!low&&state==='play'&&!paused&&!$('game').hidden){slowMs+=(gap-slowMs)*.02;if(slowMs>25){low=true;main.canvas.width=1040;main.canvas.height=500;main.setTransform(2,0,0,2,0,0)}}requestAnimationFrame(loop)}
 coinsUI();carousel();
 requestAnimationFrame(loop);
 </script>
