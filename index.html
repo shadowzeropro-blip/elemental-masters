@@ -362,6 +362,32 @@ main,#start{background-color:#0d6f8c;background-image:radial-gradient(ellipse at
 .subs[hidden]{display:none}
 #locker .subs{width:62px}
 #locker .subs button small{white-space:nowrap;font-size:8.5px}
+#start #findbtn{position:absolute;top:10px;right:68px;z-index:4;width:46px;height:46px;min-height:0!important;border-radius:50%;padding:0;font-size:20px!important}
+.bdock{gap:18px}
+#frbtn{position:relative}#frbtn.dot::after{content:"";position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;background:#ff3b3b;border:2px solid #fff}
+#soc,#pv{position:absolute;inset:0;z-index:31;display:flex;flex-direction:column;background:linear-gradient(160deg,#122a44,#0a1424 70%)}
+#pv{z-index:32;background:#000c;align-items:center;justify-content:center}
+#soc[hidden],#pv[hidden],#socform[hidden]{display:none}
+.xb{width:36px;height:34px;padding:0;background:#e03131;order:2}
+#soctabs{display:flex;gap:6px;justify-content:center;padding:6px}#soctabs button{min-width:100px}#soctabs button.sel{background:#ffd54a;color:#14121f}
+#socform{display:flex;gap:6px;justify-content:center;padding:0 10px}
+#socq{width:min(280px,60%);font:700 15px Cairo,sans-serif;text-align:center;color:#fff;background:#0008;border:2px solid #ffffff44;border-radius:8px;user-select:text;-webkit-user-select:text}
+#socmsg{margin:4px 0;font-size:13px;text-align:center;color:#bfe3ee;min-height:18px}
+#soclist{flex:1;min-height:0;margin:0 10px 8px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.prow{display:flex;gap:6px;width:min(520px,100%);flex:none}
+.popen{flex:1;display:flex;align-items:center;gap:10px;padding:2px 10px;touch-action:none}
+.popen canvas{width:40px;height:40px;aspect-ratio:1;border-radius:50%;background:#0b4a63;border:2px solid #ffd54a;flex:none}
+.popen b{flex:1;text-align:start}.popen small{color:#7ff0ff}
+.pvwrap{position:relative;width:min(400px,92%);max-height:96%;display:flex;flex-direction:column;background:#23324a;border:3px solid #0c0c10;border-radius:14px}
+.pvwrap .xb{position:absolute;top:6px;right:8px;z-index:1}
+#pvbox{min-height:0;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:transparent}
+#pvbox>*{flex:none}#pvbox h3{margin:0;font:400 22px Lalezar,Cairo,sans-serif}
+.pvpic{width:80px;height:80px;aspect-ratio:1;border-radius:50%;background:#0b4a63;border:3px solid #ffd54a}
+.pvbio{margin:0;font-size:13px;overflow-wrap:anywhere}
+.pvst{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%}.pvst div{background:#ffffff14;border-radius:6px;font-size:10px}.pvst b{display:block;font-size:15px}
+.pvbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#nmsave{font-size:12px;padding:1px 14px;background:#2f8cff}
+#nmmsg{font-size:11px;color:#ffe27a;min-height:14px}
 </style>
 <main dir="rtl" id="app">
 <section class="screen" id="start">
@@ -369,10 +395,12 @@ main,#start{background-color:#0d6f8c;background-image:radial-gradient(ellipse at
 <button id="prof" aria-label="الملف الشخصي"><span class="av"><canvas width="112" height="112"></canvas><i id="lvl">1</i></span><span class="who"><b id="pnm"></b><span class="xp"><u id="xpf"></u></span><small id="xpt"></small></span><span class="rk" id="rank"></span></button>
 <div id="wallet"><div class="coin" id="coins0"></div><div class="coin gem"></div></div>
 <button id="setbtn" aria-label="الإعدادات">⚙️</button>
+<button id="findbtn" aria-label="بحث عن لاعب">🔍</button>
 <nav class="bdock">
 <button class="rb" id="shop"><span>🛒</span><b>المتجر</b></button>
 <button class="rb" id="lockbtn"><span>🗄️</span><b>الخزنة</b></button>
 <button class="rb" id="tasksbtn"><span>📋</span><b>المهمات</b></button>
+<button class="rb" id="frbtn"><span>👥</span><b>الأصدقاء</b></button>
 </nav>
 <button id="xgift"><span>🎁</span><b>مسار الهدايا</b></button>
 <button id="adminbtn" hidden></button>
@@ -448,13 +476,20 @@ main,#start{background-color:#0d6f8c;background-image:radial-gradient(ellipse at
 </section>
 <div id="wipe"></div>
 <div id="cine"><canvas id="cinec" width="1600" height="800" aria-label="مقدمة اللعبة"></canvas><button id="cskip">تخطّي ⏭</button></div>
+<div id="soc" hidden>
+<div class="ptop"><h3>اللاعبين</h3><button id="socx" class="xb" aria-label="إغلاق">✕</button></div>
+<nav id="soctabs"><button data-t="find">🔍 بحث</button><button data-t="friends">أصدقائي</button><button data-t="reqs">الطلبات</button></nav>
+<form id="socform"><input id="socq" maxlength="14" autocomplete="off" placeholder="اسم اللاعب" aria-label="اسم اللاعب"><button type="submit">بحث</button></form>
+<p id="socmsg" role="status"></p><div id="soclist" class="pfbox"></div>
+</div>
+<div id="pv" hidden><div class="pvwrap"><button id="pvx" class="xb" aria-label="إغلاق">✕</button><div id="pvbox" class="pfbox"></div></div></div>
 <div id="pf" hidden>
 <div class="ptop"><h3>الملف الشخصي</h3><button id="pfx" aria-label="إغلاق">✕</button></div>
 <div class="pbody">
 <div class="pfbox hist"><h4>سجل آخر 10 معارك</h4><p id="pfsum"></p><div id="pflog"></div></div>
-<div class="pfbox pcard"><input id="nm" maxlength="14" autocomplete="off" aria-label="الاسم" placeholder="اكتب اسمك"><b id="pflv"></b>
+<div class="pfbox pcard"><input id="nm" maxlength="14" autocomplete="off" aria-label="الاسم" placeholder="اكتب اسمك"><button id="nmsave">حجز الاسم</button><small id="nmmsg" role="status"></small><b id="pflv"></b>
 <button id="pfpic" aria-label="تغيير الصورة"><canvas width="160" height="160"></canvas><small>✎ تغيير</small></button><div id="pfav" hidden></div>
-<label for="bio">نبذة شخصية</label><textarea id="bio" maxlength="120" rows="2" placeholder="اكتب شي بتحبه..."></textarea><div id="pfst"></div></div>
+<label for="bio">نبذة شخصية (بيشوفها كل اللاعبين)</label><textarea id="bio" maxlength="120" rows="2" placeholder="اكتب شي بتحبه..."></textarea><div id="pfst"></div></div>
 </div></div>
 <div id="cal" hidden><div class="cbox"><div class="chead"><strong>🎄 هدايا العيد 🎄</strong><button id="cclose" aria-label="إغلاق">✕</button></div><div id="days"></div><p id="cmsg" role="status"></p></div></div>
 <div id="party" hidden><div class="pbox"><strong>🎉 مبروك! 🎉</strong><canvas id="pcan" width="440" height="360" aria-label="الزي الجديد"></canvas><h3 id="ptitle"></h3><p id="pname"></p><button id="pok">تمام</button></div></div>
@@ -573,7 +608,7 @@ function key(e,v){const m=MAP[e.code];if(!m||state!=='play')return;e.preventDefa
 const release=()=>keys.forEach(k=>{for(const a in k)k[a]=false});
 addEventListener('keydown',e=>key(e,true));addEventListener('keyup',e=>key(e,false));addEventListener('blur',release);
 
-function show(id){coinsUI();if(id==='start'){setTimeout(carousel,0);profileUI()}$('app').scrollTop=0;['start','map','settings','tasks','admin','store','locker','select','game'].forEach(x=>$(x).hidden=x!==id&&!(id==='settings'&&x==='start'))}
+function show(id){coinsUI();if(id==='start'){setTimeout(carousel,0);profileUI();setTimeout(()=>{checkRequests();syncSoon()},0)}$('app').scrollTop=0;['start','map','settings','tasks','admin','store','locker','select','game'].forEach(x=>$(x).hidden=x!==id&&!(id==='settings'&&x==='start'))}
 const coinsUI=()=>{[0,1,2,3,4,5].forEach(i=>$('coins'+i).textContent='🪙 '+save.coins);document.querySelectorAll('.gem').forEach(x=>x.textContent='💎 '+(save.gems||0))};
 let wiping=false;
 function go(fn){if(wiping)return;wiping=true;$('wipe').classList.add('on');tone(300,900,.25,'sine',.1);setTimeout(()=>{try{fn()}finally{$('wipe').classList.remove('on');wiping=false}},320)}
@@ -632,8 +667,8 @@ const rankOf=()=>RANKS.filter(r=>(save.wins||0)>=r[0]).pop();
 const level=()=>Math.floor((save.xp||0)/100)+1;
 function reward(xp,win){const a=level();save.xp=(save.xp||0)+xp;if(win)save.wins=(save.wins||0)+1;const up=level()-a;if(up>0)save.gems=(save.gems||0)+10*up;persist()}
 const avatar=()=>save.chars.includes(save.avatar)?save.avatar:0;
-function portrait(c,e,k){const x=c.getContext('2d'),old=g;g=x;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);const z=c.width/44;x.setTransform(z,0,0,z,c.width/2,c.height*.76);
- fighter({e,look:save.look,x:0,y:32,dir:1,hp:100,hurt:0,cast:0,walk:0});x.setTransform(1,0,0,1,0,0);g=old}
+function portrait(c,e,k,look){const x=c.getContext('2d'),old=g;g=x;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);const z=c.width/44;x.setTransform(z,0,0,z,c.width/2,c.height*.76);
+ fighter({e,look:look||save.look,x:0,y:32,dir:1,hp:100,hurt:0,cast:0,walk:0});x.setTransform(1,0,0,1,0,0);g=old}
 function profileUI(){
  const e=avatar(),r=rankOf();
  $('lvl').textContent=level();$('pnm').textContent=save.name||'لاعب';$('xpf').style.width=(save.xp||0)%100+'%';$('xpt').textContent=(save.xp||0)%100+' / 100 XP';$('rank').textContent=r[1];$('rank').title=r[2];
@@ -650,7 +685,7 @@ function profileStats(){
  [[save.sets.length+(save.chars.includes(10)?1:0),'سكنات'],[save.chars.length,'مقاتلين'],[r[1],r[2]],[save.mw||0,'فوز'],[save.ml||0,'خسارة'],[save.wins||0,'انتصارات جولات']].forEach(([v,n])=>{const d=document.createElement('div'),x=document.createElement('b');x.textContent=v;d.appendChild(x);d.append(n);box.appendChild(d)});
 }
 function profileOpen(){
- $('nm').value=save.name||'';$('bio').value=save.bio||'';$('pflv').textContent='المستوى '+level()+' · \u2066'+(save.xp||0)%100+' / 100 XP\u2069';
+ $('nm').value=save.name||'';$('nmmsg').textContent=save.fb&&save.fb.name?'✔ اسمك محجوز':'اكبس «حجز الاسم» ليلاقوك رفقاتك';$('bio').value=save.bio||'';$('pflv').textContent='المستوى '+level()+' · \u2066'+(save.xp||0)%100+' / 100 XP\u2069';
  const box=$('pfav');box.textContent='';box.hidden=true;
  save.chars.forEach(e=>{const b=document.createElement('button');b.textContent=EL[e].name;b.style.setProperty('--c',EL[e].c);b.className=e===avatar()?'sel':'';b.onclick=()=>{save.avatar=e;persist();box.hidden=true;[...box.children].forEach(x=>x.className=x===b?'sel':'');portrait($('pfpic').querySelector('canvas'),e,0);profileUI()};box.appendChild(b)});
  const log=$('pflog'),h=save.hist||[];log.textContent='';
@@ -660,10 +695,10 @@ function profileOpen(){
  profileStats();$('pf').hidden=false;for(const q of document.querySelectorAll('.pfbox'))q.scrollTop=0;
  portrait($('pfpic').querySelector('canvas'),avatar(),0);
 }
-$('prof').onclick=profileOpen;$('pfx').onclick=()=>{$('pf').hidden=true;profileUI()};
+$('prof').onclick=profileOpen;$('pfx').onclick=()=>{$('pf').hidden=true;profileUI();syncSoon()};
 $('pfpic').onclick=()=>{$('pfav').hidden=!$('pfav').hidden};
-$('nm').oninput=()=>{save.name=$('nm').value.trim().slice(0,14);persist()};
-$('bio').oninput=()=>{save.bio=$('bio').value.slice(0,120);persist()};
+$('nm').oninput=()=>{$('nmmsg').textContent=''};
+$('bio').oninput=()=>{save.bio=$('bio').value.slice(0,120);persist();syncSoon()};
 
 // store and locker
 const RAR=[["عادي","#9aa5b1"],["غير شائع","#4caf50"],["نادر","#2f8cff"],["ملحمي","#a45cff"],["أسطوري","#ffc400"]];
@@ -1698,6 +1733,156 @@ function loop(now){const gap=Math.min(100,now-last);acc+=gap;last=now;let n=0;wh
  if(!low&&state==='play'&&!paused&&!$('game').hidden){slowMs+=(gap-slowMs)*.02;if(slowMs>25){low=true;main.canvas.width=1040;main.canvas.height=500;main.setTransform(2,0,0,2,0,0)}}requestAnimationFrame(loop)}
 coinsUI();applyXmas();carousel();
 requestAnimationFrame(loop);
+// ---- online: unique names, player search, friends (Firebase REST) ----
+const FBKEY='AIzaSyC9csyW05E7nEivO37i6WKG_MsWfAocVEk',FBROOT='projects/nezal-d15b5/databases/(default)/documents',FBURL='https://firestore.googleapis.com/v1/';
+let idTok=null,idExp=0,authing=null;
+const fail=(code,msg)=>Object.assign(new Error(msg||code),{code});
+async function hit(url,opt){
+ let r;try{r=await fetch(url,opt)}catch(e){throw fail('net')}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw fail(j.error&&(j.error.status||j.error.message)||String(r.status),j.error&&j.error.message);
+ return j;
+}
+const json=b=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+async function signIn(){
+ if(idTok&&Date.now()<idExp)return idTok;
+ if(save.fb&&save.fb.r){
+  try{const j=await hit('https://securetoken.googleapis.com/v1/token?key='+FBKEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(save.fb.r)});
+   idTok=j.id_token;idExp=Date.now()+(j.expires_in-60)*1000;save.fb.r=j.refresh_token;save.fb.u=j.user_id;persist();return idTok}
+  catch(e){if(!/USER_NOT_FOUND|USER_DISABLED|INVALID_REFRESH_TOKEN/.test(e.message))throw e;delete save.fb}
+ }
+ const j=await hit('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FBKEY,json({returnSecureToken:true}));
+ idTok=j.idToken;idExp=Date.now()+(j.expiresIn-60)*1000;save.fb={r:j.refreshToken,u:j.localId};persist();return idTok;
+}
+const auth=()=>authing||(authing=signIn().finally(()=>{authing=null}));
+const uid=()=>save.fb&&save.fb.u;
+const fields=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='number'?{integerValue:String(v)}:{stringValue:v}]));
+const plain=d=>Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,'integerValue' in v?+v.integerValue:v.stringValue]));
+async function fbGet(path){
+ const t_=await auth();
+ try{return plain(await hit(FBURL+FBROOT+'/'+path.split('/').map(encodeURIComponent).join('/'),{headers:{Authorization:'Bearer '+t_}}))}
+ catch(e){if(e.code==='NOT_FOUND')return null;throw e}
+}
+async function fbList(path){
+ const t_=await auth(),j=await hit(FBURL+FBROOT+'/'+path+'?pageSize=50',{headers:{Authorization:'Bearer '+t_}});
+ return (j.documents||[]).map(d=>d.name.split('/').pop());
+}
+async function fbCommit(writes){
+ const t_=await auth(),o=json({writes});o.headers.Authorization='Bearer '+t_;
+ return hit(FBURL+FBROOT+':commit',o);
+}
+const wSet=(path,data,isNew)=>({update:{name:FBROOT+'/'+path,fields:fields(data)},...(isNew?{currentDocument:{exists:false}}:{})});
+const wDel=path=>({delete:FBROOT+'/'+path});
+const errText=e=>e.code==='net'?'ما في اتصال بالإنترنت':/OPERATION_NOT_ALLOWED|ADMIN_ONLY/.test(e.message)?'الدخول «المجهول» مو مفعّل بـFirebase':e.code==='PERMISSION_DENIED'?'انرفض الطلب. تأكد من نشر قواعد الحماية':e.code==='RESOURCE_EXHAUSTED'?'خلصت حصة اليوم المجانية':'صار خطأ: '+e.code;
+
+const NAME_RE=/^[A-Za-z0-9_\u0621-\u064A]{3,14}$/;
+const myCard=(name)=>({name,key:name.toLowerCase(),bio:(save.bio||'').slice(0,120),avatar:avatar(),look:JSON.stringify(save.look||{}),level:level(),sets:save.sets.length+(save.chars.includes(10)?1:0),chars:save.chars.length,wins:save.mw||0,losses:save.ml||0});
+async function claimName(name){
+ if(!NAME_RE.test(name))throw fail('bad');
+ await auth();const key=name.toLowerCase(),old=save.fb.key,taken=await fbGet('names/'+key);
+ if(taken&&taken.uid!==uid())throw fail('taken');
+ const w=[wSet('players/'+uid(),myCard(name))];
+ if(!taken)w.push(wSet('names/'+key,{uid:uid()},true));
+ if(old&&old!==key)w.push(wDel('names/'+old));
+ try{await fbCommit(w)}catch(e){if(e.code==='ALREADY_EXISTS')throw fail('taken');throw e}
+ save.fb.key=key;save.fb.name=name;save.name=name;persist();
+}
+let syncT=0;
+function syncSoon(){
+ if(!(save.fb&&save.fb.key))return;clearTimeout(syncT);
+ syncT=setTimeout(()=>fbCommit([wSet('players/'+uid(),myCard(save.fb.name))]).catch(()=>{}),1200);
+}
+
+// what another player wears, keeping only pieces this version knows
+function cleanLook(txt){
+ let o={};try{o=JSON.parse(txt)||{}}catch(e){}
+ const L={};
+ if(o.full==='frosty')return {full:'frosty'};
+ if(Object.hasOwn(HEADS,o.head)||/^h:[0-35-8]$/.test(o.head))L.head=o.head;
+ if(Object.hasOwn(FACES,o.face))L.face=o.face;
+ for(const k of ['shirt','pants','shoes','back'])if(Object.hasOwn(D,o[k]))L[k]=o[k];
+ return L;
+}
+const safeE=e=>ROSTER.includes(e)?e:0;
+
+let socTab='find',socRun=0;
+const socBox=()=>$('soclist'),socSay=m=>{$('socmsg').textContent=m};
+const el_=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+function playerRow(p,id,buttons){
+ const row=el_('div','prow'),c=el_('canvas');c.width=c.height=80;
+ const open=el_('button','popen');open.append(c,el_('b','',p.name),el_('small','','المستوى '+(p.level|0)));open.onclick=()=>viewPlayer(id);row.append(open);
+ for(const [label,fn] of buttons){const b=el_('button','pact',label);b.onclick=()=>act(b,fn);row.append(b)}
+ portrait(c,safeE(p.avatar),0,cleanLook(p.look));return row;
+}
+async function act(b,fn){b.disabled=true;try{await fn()}catch(e){socSay(errText(e));b.disabled=false}}
+const accept=async them=>{const at=Date.now();await fbCommit([wSet('players/'+uid()+'/friends/'+them,{at}),wSet('players/'+them+'/friends/'+uid(),{at}),wDel('players/'+uid()+'/requests/'+them)]);socSay('صرتو أصحاب 🎉')};
+const reject=them=>fbCommit([wDel('players/'+uid()+'/requests/'+them)]);
+const unfriend=them=>fbCommit([wDel('players/'+uid()+'/friends/'+them),wDel('players/'+them+'/friends/'+uid())]);
+const needName=()=>!(save.fb&&save.fb.key);
+async function socShow(tab){
+ socTab=tab;const run=++socRun,box=socBox();box.textContent='';socSay('');
+ [...$('soctabs').children].forEach(b=>b.className=b.dataset.t===tab?'sel':'');
+ $('socform').hidden=tab!=='find';
+ if(needName()){socSay('أول شي احجز اسمك من ملفك الشخصي');const b=el_('button','pact','افتح ملفي');b.onclick=()=>{$('soc').hidden=true;profileOpen()};box.append(b);return}
+ if(tab==='find'){socSay('اكتب اسم اللاعب متل ما هو واكبس بحث');return}
+ socSay('عم حمّل...');
+ try{
+  const ids=await fbList('players/'+uid()+(tab==='friends'?'/friends':'/requests'));
+  const cards=await Promise.all(ids.map(async id=>[id,await fbGet('players/'+id)]));
+  if(run!==socRun)return;
+  if(tab==='reqs')badge(ids.length);
+  socSay(cards.some(c=>c[1])?'':tab==='friends'?'ما عندك أصدقاء بعد. دوّر على لاعب وابعتله طلب':'ما في طلبات');
+  for(const [id,p] of cards)if(p)box.append(playerRow(p,id,tab==='friends'?[]:[['قبول ✔',async()=>{await accept(id);socShow('reqs')}],['رفض',async()=>{await reject(id);socShow('reqs')}]]));
+ }catch(e){if(run===socRun)socSay(errText(e))}
+}
+async function findPlayer(){
+ const q=$('socq').value.trim(),run=++socRun,box=socBox();box.textContent='';
+ if(needName())return socShow('find');
+ if(!NAME_RE.test(q))return socSay('الاسم من 3 لـ14 حرف، بلا فراغات');
+ socSay('عم دوّر...');
+ try{
+  const n=await fbGet('names/'+q.toLowerCase()),p=n&&await fbGet('players/'+n.uid);
+  if(run!==socRun)return;
+  if(!p)return socSay('ما في لاعب بهالاسم');
+  socSay(n.uid===uid()?'هاد إنت 🙂':'');box.append(playerRow(p,n.uid,[]));
+ }catch(e){if(run===socRun)socSay(errText(e))}
+}
+async function viewPlayer(id){
+ const box=$('pvbox');box.textContent='';$('pv').hidden=false;box.append(el_('p','','عم حمّل...'));
+ try{
+  const p=await fbGet('players/'+id);if(!p){box.textContent='';box.append(el_('p','','ما عاد موجود'));return}
+  let state='self';
+  if(id!==uid()){const [f,sent,got]=await Promise.all([fbGet('players/'+uid()+'/friends/'+id),fbGet('players/'+id+'/requests/'+uid()),fbGet('players/'+uid()+'/requests/'+id)]);state=f?'friend':got?'got':sent?'sent':'none'}
+  box.textContent='';
+  const c=el_('canvas');c.width=c.height=160;c.className='pvpic';
+  const stats=el_('div','pvst');for(const [v,n] of [[p.sets|0,'سكنات'],[p.chars|0,'مقاتلين'],[p.wins|0,'فوز'],[p.losses|0,'خسارة']]){const d=el_('div');d.append(el_('b','',v),n);stats.append(d)}
+  box.append(el_('h3','',p.name),el_('small','','المستوى '+(p.level|0)),c,el_('p','pvbio',p.bio||'ما كتب نبذة'),stats);
+  const bar=el_('div','pvbar'),add=(label,fn)=>{const b=el_('button','pact',label);b.onclick=()=>act(b,async()=>{await fn();viewPlayer(id)});bar.append(b)};
+  if(state==='none')add('➕ إضافة صديق',()=>fbCommit([wSet('players/'+id+'/requests/'+uid(),{at:Date.now()},true)]));
+  if(state==='sent')add('⏳ انبعت الطلب · إلغاء',()=>fbCommit([wDel('players/'+id+'/requests/'+uid())]));
+  if(state==='got'){add('قبول طلبه ✔',()=>accept(id));add('رفض',()=>reject(id))}
+  if(state==='friend'){let sure=false;const b=el_('button','pact','✔ صديقك · حذف');b.onclick=()=>{if(!sure){sure=true;b.textContent='اكبس مرة تانية للحذف';return}act(b,async()=>{await unfriend(id);viewPlayer(id)})};bar.append(b)}
+  box.append(bar);portrait(c,safeE(p.avatar),0,cleanLook(p.look));
+ }catch(e){box.textContent='';box.append(el_('p','',errText(e)))}
+}
+const badge=n=>{$('frbtn').classList.toggle('dot',n>0);const b=$('soctabs').querySelector('[data-t=reqs]');b.textContent=n?'الطلبات ('+n+')':'الطلبات'};
+let checked=0;
+function checkRequests(){if(needName()||Date.now()-checked<20000)return;checked=Date.now();fbList('players/'+uid()+'/requests').then(l=>badge(l.length)).catch(()=>{})}
+const socOpen=tab=>{state='menu';$('soc').hidden=false;$('pv').hidden=true;socShow(tab);if(tab!=='reqs'){checked=0;checkRequests()}};
+$('frbtn').onclick=()=>socOpen('friends');$('findbtn').onclick=()=>socOpen('find');
+$('socx').onclick=()=>{socRun++;$('soc').hidden=true};$('pvx').onclick=()=>{$('pv').hidden=true;if(!$('soc').hidden&&socTab!=='find')socShow(socTab)};
+[...$('soctabs').children].forEach(b=>b.onclick=()=>socShow(b.dataset.t));
+$('socform').onsubmit=e=>{e.preventDefault();findPlayer()};
+
+$('nmsave').onclick=async()=>{
+ const name=$('nm').value.trim(),m=$('nmmsg'),b=$('nmsave');
+ if(!NAME_RE.test(name)){m.textContent='من 3 لـ14 حرف: عربي أو إنكليزي أو أرقام أو _ بلا فراغات';return}
+ b.disabled=true;m.textContent='عم احجز...';
+ try{await claimName(name);m.textContent='✔ الاسم صار إلك';profileUI()}
+ catch(e){m.textContent=e.code==='taken'?'هالاسم ماخده لاعب تاني، جرّب غيره':errText(e)}
+ b.disabled=false;
+};
+setTimeout(()=>{checkRequests();syncSoon()},1500);
 </script>
 
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
