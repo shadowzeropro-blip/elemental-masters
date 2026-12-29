@@ -532,17 +532,17 @@ const EL=[
  {id:'dark',name:'ظلام',c:'#8b4dff',hi:'#e3d2ff',info:'ثقب بيسحب صحة الخصم',v:5.2,dmg:8,r:8,cd:26},
  {id:'dark',name:'الفناء',c:'#9d2bff',hi:'#ffffff',info:'أول مصدر للسحر',v:4.4,dmg:10,r:12,cd:34,price:0,hp:100,mul:1},
  {id:'ice',name:'رجل الثلج',c:'#cfe8ff',hi:'#ffffff',info:'تلات كرات تلج سوا',v:5.4,dmg:4,r:7,cd:24,price:0,hp:128,mul:1.12}];
-const ROSTER=[0,1,2,3,5,6,7,8,10];
+const ROSTER=[0,1,2,3,5,6,7,8];
 [[0,0,100,1],[1,20,105,1.04],[2,40,115,1.06],[3,60,115,1.12],[5,90,125,1.16],[6,120,130,1.22],[7,160,112,1.1],[8,200,115,1.12]].forEach(([e,price,hp,mul])=>Object.assign(EL[e],{price,hp,mul}));
 Object.assign(EL[4],{price:0,hp:100,mul:1});
 // id, name, colour, price, rarity, headgear, face
-const D={};
+const D={},LETTER={shblack:'SH',shh:'H',sha:'A'};
 [['band','النينجا','#c9182b',30,0,'band'],['patch','القرصان','#157a8c',30,0,'pirate','patch'],['shades','الأنيق','#26c6a6',30,0,null,'shades'],
 ['santa','بابا نويل','#d32f2f',40,1,'santa'],['reindeer','الرنّة','#8d5a34',40,1,'reindeer','nose'],['elf','قزم العيد','#2e9e4f',40,1,'elf'],
 ['phones','الدي جي','#e91e8c',50,2,'phones'],['mask','المقنّع','#3b2a6b',50,2,null,'mask'],['helmet','رائد الفضاء','#4d6bff',70,2,'helmet'],
 ['knight','الفارس','#8d99a6',70,2,'knight'],['horns','حارس الغابة','#2e7d32',70,2,'horns'],['wizard','الساحر','#6a1fb0',90,3,'wizard'],
-['halo','الملاك','#e6dcff',90,3,'halo'],['crown','الملك','#ffb300',120,4,'crown'],['frosty','رجل الثلج','#eef6ff',0,4,'frosty']]
-.forEach(([id,name,c,price,,head,face])=>D[id]={id,name,c,price,r:id==='frosty'?1:0,head:head||null,face:face||null});
+['halo','الملاك','#e6dcff',90,3,'halo'],['crown','الملك','#ffb300',120,4,'crown'],['frosty','رجل الثلج','#eef6ff',0,4,'frosty'],['noir','النظارة السوداء الفخمة','#111111',0,0,null,'noir'],['shblack','كنزة SH','#17131f',0,0],['shh','كنزة H','#17131f',0,0],['sha','كنزة A','#17131f',0,0]]
+.forEach(([id,name,c,price,,head,face])=>D[id]={id,name,c,price,r:id==='frosty'?1:0,head:head||null,face:face||null,only:id==='noir'?'face':LETTER[id]?'shirt':null});
 let save={coins:0,chars:[0],skins:[],eq:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('nizal')||'{}'))}catch(e){}
 const persist=()=>{try{localStorage.setItem('nizal',JSON.stringify(save))}catch(e){}};
@@ -559,6 +559,7 @@ if(!save.sets){
  save.skins=[];save.eq={};persist();
 }
 save.look=save.look||{};
+if(save.chars.includes(10)){save.chars=save.chars.filter(e=>e!==10);save.frosty=1;if(save.avatar===10)save.avatar=0;persist()}
 const ARENAS=[
  {name:'ليل الجبال',sky:['#141131','#5a3560'],plats:[[60,143,70],[270,143,70]],ground:['#5b4337','#4a362e','#6d5446','#7c6150'],top:['#4f9a4a','#6cbf5b']},
  {name:'الشاطئ',sky:['#4fc3f7','#c9f1ff'],plats:[[165,138,70]],ground:['#d9b56f','#c9a35e','#e3c382','#ecd093'],top:['#f0d68f','#f7e3a8']},
@@ -689,7 +690,7 @@ function logMatch(win,mode_,n){
 }
 function profileStats(){
  const r=rankOf(),box=$('pfst');box.textContent='';
- [[save.sets.length+(save.chars.includes(10)?1:0),'سكنات'],[save.chars.length,'مقاتلين'],[r[1],r[2]],[save.mw||0,'فوز'],[save.ml||0,'خسارة'],[save.wins||0,'انتصارات جولات']].forEach(([v,n])=>{const d=document.createElement('div'),x=document.createElement('b');x.textContent=v;d.appendChild(x);d.append(n);box.appendChild(d)});
+ [[save.sets.length+(save.frosty?1:0),'سكنات'],[save.chars.length,'مقاتلين'],[r[1],r[2]],[save.mw||0,'فوز'],[save.ml||0,'خسارة'],[save.wins||0,'انتصارات جولات']].forEach(([v,n])=>{const d=document.createElement('div'),x=document.createElement('b');x.textContent=v;d.appendChild(x);d.append(n);box.appendChild(d)});
 }
 function profileOpen(){
  $('nm').value=save.name||'';$('nmmsg').textContent=save.fb&&save.fb.name?'✔ اسمك محجوز':'اكبس «حجز الاسم» ليلاقوك رفقاتك';$('bio').value=save.bio||'';$('pflv').textContent='المستوى '+level()+' · \u2066'+(save.xp||0)%100+' / 100 XP\u2069';
@@ -710,21 +711,21 @@ $('bio').oninput=()=>{save.bio=$('bio').value.slice(0,120);persist();syncSoon()}
 // store and locker
 const RAR=[["عادي","#9aa5b1"],["غير شائع","#4caf50"],["نادر","#2f8cff"],["ملحمي","#a45cff"],["أسطوري","#ffc400"]];
 const HEADS={band:'عصابة النينجا',pirate:'قبعة القرصان',santa:'قبعة العيد',reindeer:'قرون الرنّة',elf:'قبعة القزم',phones:'السماعات',helmet:'خوذة الفضاء',knight:'خوذة الفارس',horns:'قرون الغابة',wizard:'قبعة الساحر',halo:'الهالة',crown:'التاج'};
-const FACES={patch:'رقعة العين',shades:'النظارة السوداء',nose:'أنف الرنّة',mask:'اللثام'};
+const FACES={patch:'رقعة العين',shades:'النظارة السوداء',nose:'أنف الرنّة',mask:'اللثام',noir:'النظارة السوداء الفخمة'};
 const PIECES=[['full','الطقم الكامل','🎽'],['clothes','طقم الملابس','🧥'],['head','الرأس','💇'],['face','الوجه','😎'],['shirt','القميص','👕'],['pants','البنطال','👖'],['shoes','الحذاء','👟'],['back','الحقيبة','🎒']];
 const SLOTKEYS=['head','face','shirt','pants','shoes','back'];
 const setLook=id=>id==='frosty'?{full:'frosty'}:{head:D[id].head,face:D[id].face,shirt:id,pants:id,shoes:id,back:id};
-const hasSet=id=>id==='frosty'?save.chars.includes(10):save.sets.includes(id);
+const hasSet=id=>id==='frosty'?!!save.frosty:save.sets.includes(id);
 const owned_=()=>Object.values(D).filter(d=>hasSet(d.id));
 function pieces(tab){
- const mine_=owned_(),parts=mine_.filter(d=>d.id!=='frosty');
- if(tab==='full')return mine_.map(d=>({name:d.name,r:d.r,look:setLook(d.id),keys:[...SLOTKEYS,'full']}));
+ const mine_=owned_(),parts=mine_.filter(d=>d.id!=='frosty'&&!d.only),extra=mine_.filter(d=>d.only===tab).map(d=>({name:d.name,r:d.r,look:{[tab]:d.id},keys:[tab]}));
+ if(tab==='full')return mine_.filter(d=>!d.only).map(d=>({name:d.name,r:d.r,look:setLook(d.id),keys:[...SLOTKEYS,'full']}));
  if(tab==='clothes')return parts.map(d=>({name:'ملابس '+d.name,r:d.r,look:{shirt:d.id,pants:d.id,shoes:d.id},keys:['shirt','pants','shoes']}));
  const one=(name,r,val)=>({name,r,look:{[tab]:val},keys:[tab]});
  if(tab==='head')return [...save.chars.filter(e=>e!==10).map(e=>one('شعر '+EL[e].name,0,'h:'+e)),...parts.filter(d=>d.head).map(d=>one(HEADS[d.head],d.r,d.head))];
- if(tab==='face')return parts.filter(d=>d.face).map(d=>one(FACES[d.face],d.r,d.face));
+ if(tab==='face')return [...parts.filter(d=>d.face).map(d=>one(FACES[d.face],d.r,d.face)),...extra];
  const n={shirt:'قميص ',pants:'بنطال ',shoes:'حذاء ',back:'عباءة '}[tab];
- return parts.map(d=>one(n+d.name,d.r,d.id));
+ return [...parts.map(d=>one(n+d.name,d.r,d.id)),...extra];
 }
 const isOn=it=>it.keys.every(k=>(save.look[k]||null)===(it.look[k]||null));
 function toggle(it){
@@ -755,7 +756,7 @@ function tools(p){
 }
 function itemsOf(p){
  if(p.cat!=='style')return [];
- let list=p.id==='store'?Object.values(D).filter(d=>d.id!=='frosty').map(d=>({id:d.id,name:d.name,r:d.r,price:d.price,look:setLook(d.id)})):pieces(p.tab);
+ let list=p.id==='store'?Object.values(D).filter(d=>d.id!=='frosty'&&!d.only).map(d=>({id:d.id,name:d.name,r:d.r,price:d.price,look:setLook(d.id)})):pieces(p.tab);
  if(p.rar>=0)list=list.filter(o=>o.r===p.rar);
  if(p.q)list=list.filter(o=>o.name.includes(p.q));
  if(p.sort)list.sort((a,b)=>(a.price-b.price)*(p.sort===1?1:-1));
@@ -765,7 +766,7 @@ function card(grid,color,name,tag,on,look,click){
  const b=document.createElement('button');b.style.setProperty('--r',color);b.className=on?'sel':'';
  b.innerHTML='<canvas width="124" height="124"></canvas><b></b><small></small>';b.querySelector('b').textContent=name;b.querySelector('small').textContent=tag;b.onclick=()=>click(b);grid.appendChild(b);
  const c=b.querySelector('canvas').getContext('2d'),old=g;g=c;c.scale(2,2);
- if(look){c.translate(31,58);c.scale(.95,.95);fighter({e:avatar(),look,bare:true,x:0,y:0,dir:1,hp:100,hurt:0,cast:0,walk:0})}else blueFlame({x:40,y:31,r:11,vx:1,age:8});
+ if(look==='snow'){circle(31,31,13,'#fff');circle(27,27,6,'#dbeeff')}else if(look){c.translate(31,58);c.scale(.95,.95);fighter({e:avatar(),look,bare:true,x:0,y:0,dir:1,hp:100,hurt:0,cast:0,walk:0})}else blueFlame({x:40,y:31,r:11,vx:1,age:8});
  g=old;return b;
 }
 function fill(p){
@@ -775,16 +776,20 @@ function fill(p){
  subs.hidden=!(p.id==='locker'&&(p.cat==='style'||p.cat==='dance'));
  p.el('.ftools').style.display=p.cat==='dance'?'none':'';
  if(!subs.hidden&&p.cat==='dance')[['entry','رقصة الدخول','🚪'],['win','رقصة الفوز','🏆']].forEach(([k,name,ic])=>{const b=document.createElement('button');b.innerHTML=ic+'<small>'+name+'</small>';b.dataset.k=k;b.className=p.dtab===k?'sel':'';b.onclick=()=>{p.dtab=k;note(p,'');fill(p)};subs.appendChild(b)});
- if(!subs.hidden&&p.cat==='style')(save.blue?[...PIECES,['shot','الطلقة','🔥']]:PIECES).forEach(([k,name,ic])=>{const b=document.createElement('button');b.innerHTML=ic+'<small>'+name+'</small>';b.dataset.k=k;b.className=p.tab===k?'sel':'';b.onclick=()=>{p.tab=k;note(p,'');p.el('.fgrid').scrollTop=0;fill(p)};subs.appendChild(b)});
+ if(!subs.hidden&&p.cat==='style')(save.blue||save.frosty?[...PIECES,['shot','الطلقة','🔥']]:PIECES).forEach(([k,name,ic])=>{const b=document.createElement('button');b.innerHTML=ic+'<small>'+name+'</small>';b.dataset.k=k;b.className=p.tab===k?'sel':'';b.onclick=()=>{p.tab=k;note(p,'');p.el('.fgrid').scrollTop=0;fill(p)};subs.appendChild(b)});
  subs.scrollTop=subTop;
  const grid=p.el('.fgrid'),top=grid.scrollTop;grid.textContent='';const list=itemsOf(p);
  if(p.cat==='dance'){
   p.pick=null;
-  if(p.dtab==='win'){const b=card(grid,RAR[0][1],'الافتراضية','✔ مفعّلة',true,save.look,()=>note(p,'هي رقصتك لما تفوز'));}
+  if(p.dtab==='win'){const set=v=>{save.dance=v;persist();tone(600,900,.12,'sine',.2);fill(p)},storm=save.dance==='storm';
+   card(grid,RAR[0][1],'الافتراضية',storm?'رقصة':'✔ مفعّلة',!storm,save.look,()=>set(''));
+   if(save.frosty)card(grid,RAR[1][1],'عاصفة التلج',storm?'✔ مفعّلة':'رقصة',storm,save.look,()=>set('storm'));}
   else{const n=document.createElement('p');n.textContent='ما في رقصات دخول بعد ✨';grid.appendChild(n)}
  }else if(p.id==='locker'&&p.cat==='style'&&p.tab==='shot'){
-  card(grid,RAR[0][1],'اللهب الأزرق',save.blueOff?'طلقة لهيب':'✔ لابسه',!save.blueOff,null,()=>{save.blueOff=save.blueOff?0:1;persist();tone(600,900,.12,'sine',.2);fill(p)});
-  p.pick={shot:true,name:'اللهب الأزرق'};
+  const pickShot=k=>{const on=k==='blue'?save.blue&&!save.blueOff&&!save.snowOn:!!save.snowOn;if(k==='blue'){save.blueOff=on?1:0;if(!on)save.snowOn=0}else save.snowOn=on?0:1;persist();tone(600,900,.12,'sine',.2);fill(p)};
+  if(save.blue)card(grid,RAR[0][1],'اللهب الأزرق',save.blueOff||save.snowOn?'طلقة لهيب':'✔ لابسه',!save.blueOff&&!save.snowOn,null,()=>pickShot('blue'));
+  if(save.frosty)card(grid,RAR[1][1],'كرة الثلج',save.snowOn?'✔ لابسها':'لكل المقاتلين',!!save.snowOn,'snow',()=>pickShot('snow'));
+  p.pick={shot:save.snowOn?'snow':'blue',name:''};
  }else if(!list.length){const n=document.createElement('p');n.textContent=p.cat!=='style'?'قريباً ✨':p.id==='locker'?'ما عندك قطع هون بعد. اشتري طقم من المتجر':'ما في شي بهالاختيار';grid.appendChild(n);p.pick=null}
  else{
   if(p.id==='store'){
@@ -823,8 +828,8 @@ function preview(p){
  x.fillStyle='#ffd54a33';x.beginPath();x.ellipse(90,190,66,13,0,0,7);x.fill();x.strokeStyle='#ffd54a';x.lineWidth=2;x.stroke();
  const look=p.id==='store'?o&&o.look:save.look;
  const dancing=p.id==='locker'&&p.cat==='dance'&&p.dtab==='win';
- if(look){x.translate(86,190);x.scale(dancing?2.1:2.4,dancing?2.1:2.4);fighter({dance:dancing,e:o&&o.shot?0:avatar(),look,bare:true,x:0,y:0,dir:1,hp:100,hurt:0,cast:t%120<14?14-t%120:0,walk:0});x.setTransform(2,0,0,2,0,0)}
- if(o&&o.shot)blueFlame({x:40+t*2%130,y:120,r:10,vx:1,age:t});
+ if(look){x.translate(86,190);x.scale(dancing?2.1:2.4,dancing?2.1:2.4);fighter({dance:dancing,storm:dancing&&save.dance==='storm',e:avatar(),look,bare:true,x:0,y:0,dir:1,hp:100,hurt:0,cast:t%120<14?14-t%120:0,walk:0});x.setTransform(2,0,0,2,0,0)}
+ if(o&&o.shot){const sx=40+t*2%130;if(o.shot==='snow'){circle(sx,120,10,'#fff');circle(sx-3,117,4.5,'#dbeeff')}else blueFlame({x:sx,y:120,r:10,vx:1,age:t})}
 }
 
 const MODES=['story','easy','hard','chaos','snowwar','two','cup'];
@@ -884,8 +889,38 @@ $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊'};
 $('quit').onclick=()=>{state='menu';release();show('start')};
 $('back').onclick=()=>go(()=>{state='menu';show('start')});
 const adminView=()=>{$('alock').hidden=false;$('apanel').hidden=!save.admin;$('amsg').textContent='';$('acode').value=''};
+// reward codes, kept as hashes. max: 0 = everyone, N = first N players only
+const CODES={4236247231:{item:'noir',max:0},2271811957:{item:'frosty',max:0},3541008218:{item:'shh',max:5},3402335797:{item:'sha',max:5},2549689503:{item:'shblack',max:1}};
+let redeeming=false;
+async function redeem(h){
+ const c=CODES[h],d=D[c.item],msg=m=>{$('amsg').textContent=m};
+ if(hasSet(c.item))return msg('عندك '+d.name+' من قبل');
+ const grant=()=>{
+  if(c.item==='frosty'){save.frosty=1;save.snowOn=1;save.dance='storm';save.look={full:'frosty'}}
+  else{save.sets.push(c.item);const L={...save.look};delete L.full;L[d.only]=c.item;save.look=L}
+  persist();$('acode').value='';SFX.win();profileUI();syncSoon();msg('');
+  const pack=c.item==='frosty';
+  prize={n:avatar(),k:c.item,look:{...save.look},born:t};$('ptitle').textContent='ربحت!';
+  $('pname').textContent=pack?'حزمة رجل الثلج: الطقم + طلقة كرة الثلج + رقصة عاصفة التلج':d.name+' · لبستها لكل المقاتلين';$('party').hidden=false;
+ };
+ if(!c.max)return grant();
+ if(redeeming)return;redeeming=true;msg('عم اتأكد من الكود...');
+ try{
+  await auth();
+  for(let n=0;n<c.max;n++){
+   const path='codes/c'+h+'_'+n;let used=await fbGet(path);
+   if(!used){
+    try{await fbCommit([wSet(path,{uid:uid()},true)]);used={uid:uid()}}
+    catch(e){if(!/ALREADY_EXISTS|PERMISSION_DENIED/.test(e.code))throw e;used=await fbGet(path);if(!used)throw e}
+   }
+   if(used.uid===uid())return grant();
+  }
+  msg(c.max===1?'هالكود استعمله لاعب تاني':'خلصت مرات هالكود');
+ }catch(e){msg(errText(e))}
+ finally{redeeming=false}
+}
 const unlock=()=>{const h=[...$('acode').value.trim().toUpperCase()].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
- if(h===523626852){const had=save.blue;save.blue=1;save.blueOff=0;persist();$('acode').value='';SFX.win();$('amsg').textContent=had?'سكن اللهب الأزرق عندك من قبل 🔵':'🎉 مبروك! انفتح سكن «اللهب الأزرق» لطلقة لهيب، ولبسته';return}
+ if(CODES[h])return redeem(h);
  if([...$('acode').value.trim().toUpperCase()].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)!==66841468){$('amsg').textContent='الرمز غلط، جرّب كمان مرة';return}save.admin=1;persist();adminView();$('amsg').textContent='تفعّل الكود ✅'};
 const SEG=13,vol=k=>save[k]??1;
 const levels=()=>{document.querySelectorAll('.segs').forEach(d=>{const n=Math.round(vol(d.dataset.k)*SEG);[...d.children].forEach((b,i)=>b.className=i<n?'sel':'')});
@@ -1111,7 +1146,8 @@ function fire(p,big){
  const base={team:p.team,o:p.i,e:se,big,x:p.x+p.dir*20,y:p.y-27,vx:p.dir*el.v,vy:0,r:el.r,dmg:el.dmg,age:0};
  burst(base.x,base.y,el.hi,big?20:6);big?SFX.big():SFX[el.id]();
  if(mode==='chaos'&&!big){base.vy=Math.random()*5-2.5;base.vx*=.5+Math.random();base.r=4+Math.random()*14;base.wob=Math.random()<.4}
- if(se===0&&p===P[0]&&mode!=='two'&&mode!=='chaos'&&save.blue&&!save.blueOff){base.blue=true;burst(base.x,base.y,'#9fe8ff',big?20:8)}
+ if(p===P[0]&&mode!=='two'&&mode!=='chaos'&&save.frosty&&save.snowOn){base.snow=true;burst(base.x,base.y,'#ffffff',big?20:8)}
+ if(se===0&&p===P[0]&&mode!=='two'&&mode!=='chaos'&&save.blue&&!save.blueOff&&!base.snow){base.blue=true;burst(base.x,base.y,'#9fe8ff',big?20:8)}
  const foeSnow=mode==='cup'&&cup.snow&&p.team;
  if(se===10||foeSnow){base.ball=true;base.r=7;if(foeSnow)base.dmg=10}
  if(!big){if(base.ball)return[[0,0,0],[-9,-15,-.35],[-9,14,.2]].forEach(([dx,dy,vy])=>shots.push({...base,x:base.x+dx*p.dir,y:base.y+dy,vy:base.vy+vy}));return shots.push(base)}
@@ -1207,7 +1243,7 @@ function paintCal(){
  for(let i=0;i<8;i++){
   const b=document.createElement('button'),done=i<c.n,now=ready&&i===c.n;
   b.className=(i===7?'big ':'')+(done?'done':now?'now':'');
-  b.innerHTML='<b>اليوم '+(i+1)+'</b><i>'+(done?'✅':i===7?'⛄':'🎁')+'</i><span>'+(i===7?'رجل الثلج':PRIZES[i]+' 🪙')+'</span>';
+  b.innerHTML='<b>اليوم '+(i+1)+'</b><i>'+(done?'✅':i===7?'⛄':'🎁')+'</i><span>'+(i===7?'حزمة رجل الثلج':PRIZES[i]+' 🪙')+'</span>';
   b.onclick=()=>claim(i,b);
   if(i===7)box.prepend(b);else box.appendChild(b);
  }
@@ -1217,7 +1253,7 @@ function claim(i,b){
  const c=save.cal||{n:0};
  if(i!==c.n||c.last===today()){deny(b);$('cmsg').textContent=i<c.n?'أخدتها من قبل':c.last===today()?'أخدت هدية اليوم، رجاع بكرا':'لسا ما إجا دورها';return}
  save.cal={n:c.n+1,last:today()};
- if(i===7){if(!save.chars.includes(10))save.chars.push(10);persist();SFX.win();paintCal();giftUI();party(10,0);$('pname').textContent='ربحت رجل الثلج، ومعه طقمه الكامل لكل المقاتلين';return}
+ if(i===7){save.frosty=1;save.snowOn=1;save.dance='storm';persist();SFX.win();paintCal();giftUI();party(avatar(),'frosty');$('pname').textContent='حزمة رجل الثلج: الطقم + طلقة كرة الثلج + رقصة عاصفة التلج';return}
  save.coins+=PRIZES[i];persist();coinsUI();SFX.win();giftUI();paintCal();$('cmsg').textContent='🎉 مبروك! +'+PRIZES[i]+' عملة';
 }
 function openGift(){paintCal();$('cal').hidden=false}
@@ -1485,6 +1521,7 @@ function fighter(p){
  else if(a_==='reindeer'){for(const q of [-1,1]){bone('#6d4423',[[q*6,-12],[q*12,-23],[q*10,-30]],2.6);bone('#6d4423',[[q*11,-21],[q*19,-25]],2);circle(q*11,-10,3,'#c98d5a')}}
  else if(a_==='frosty'){blob('#1d1d28',()=>g.roundRect(-10,-27,20,19,3),1);blob('#1d1d28',()=>g.roundRect(-15,-10,30,4.5,2),1);g.fillStyle='#d32f2f';g.fillRect(-10,-15,20,4);blob('#ff8c1a',()=>{g.moveTo(9,0);g.lineTo(23,3);g.lineTo(9,5)},1);blob('#d32f2f',()=>g.roundRect(-10,9,22,6,3),1)}
  else if(a_==='elf'){blob('#1f8a43',()=>{g.moveTo(-13,-7);g.quadraticCurveTo(-4,-28,-24,-30);g.quadraticCurveTo(8,-30,13,-7)});blob('#d32f2f',()=>g.rect(-13,-10,26,5),1);circle(-24,-30,3.5,'#ffd54a');blob('#f4cba6',()=>{g.moveTo(-9,-3);g.lineTo(-22,-9);g.lineTo(-9,4)},1)}
+ else if(a_==='noir'){blob('#000',()=>g.roundRect(0,-6,13,9,3),1.4);limb('#000',-11,-5,1,-4,2.4);limb('#b45cff',1,-6,12,-6,1.2);limb('#ffffffcc',3,-3,7,-4,1.3)}
  else if(a_==='shades'){blob('#111',()=>g.roundRect(0,-5,12,7,2),1);limb('#111',-9,-4,0,-3,1.8);limb('#fff8',3,-3,6,-3,1.2)}
  else if(a_==='halo'){glow(0,-27,15,'#ffe27a',.6);g.strokeStyle='#ffd54a';g.lineWidth=3;g.beginPath();g.ellipse(0,-27+Math.sin(t/12)*2,12,3.5,0,0,7);g.stroke()}
  else if(a_==='wizard'){blob(D.wizard.c,()=>{g.moveTo(-14,-9);g.lineTo(-3,-36);g.lineTo(14,-9)});blob('#ffd54a',()=>g.rect(-16,-12,32,5),1);circle(0,-20,2.2,'#fff59d')}
@@ -1495,10 +1532,12 @@ function fighter(p){
  };
  wear(acc);if(!snowy&&L.face)wear(L.face);
  g.restore();
+ if(p.storm||won&&p===(P&&P[0])&&mode!=='two'&&mode!=='net'&&save.dance==='storm')for(let n=0;n<16;n++){const a=n*.9+t/14,r=22+n%4*5;circle(Math.cos(a)*r,-8-(n*7+t)%56+Math.sin(a)*5,1.3+n%3*.6,n%3?'#ffffff':'#bdf0ff')}
  // front arm
  const hx=won?14+Math.sin(t/5)*5:12+k*14+j*24,hy=won?-52-Math.cos(t/5)*8:-22-k*7-j*9+b*(1-j);
  bone(sc,[[5,-30+b],won?[14,-34]:[8+j*10+k*5,-21+b-k*5-j*9],[hx,hy]],5);
  glow(hx,hy,11+k*12+j*10,c,.75);
+ if(LETTER[L.shirt]){g.save();g.translate(-1,-18+b);g.scale(d,1);g.direction='ltr';g.textAlign='center';g.font='900 10px Arial,sans-serif';g.lineWidth=2;g.strokeStyle='#000';g.strokeText(LETTER[L.shirt],0,0);g.fillStyle='#b45cff';g.fillText(LETTER[L.shirt],0,0);g.restore()}
  blob(skin,()=>g.arc(hx,hy,3.8+j*2.4,0,7));
  blob(sc,()=>g.rect(hx-6-j,hy-2.5,4,5),1);
  if(k>.3){g.strokeStyle=el.hi;g.lineWidth=2;g.beginPath();g.ellipse(hx+4,hy,3+(14-p.cast%14)*.6,8+(14-p.cast%14),0,0,7);g.stroke()}
@@ -1716,7 +1755,7 @@ function draw(){
    const half=VW/2/cam.z,cx=Math.max(half-130,Math.min(W-half+130,cam.x));
    g.translate(VW/2,185);g.scale(cam.z,cam.z);g.translate(-cx,-FLOOR);}
   if(shake)g.translate(Math.random()*shake-shake/2,Math.random()*shake-shake/2);
-  scene();if(xmas()){g.save();g.translate(cam.x-260,0);snowfall(520,FLOOR,40);g.restore()}P.forEach(p=>{if(!(p.dt>50))fighter(p)});if(mode==='story'&&P.length>2&&state!=='ko')headBars();hazards.forEach(hazard);shots.forEach(o=>{if(o.ball){circle(o.x,o.y,o.r,'#fff');circle(o.x-2,o.y-2,o.r*.45,'#dbeeff')}else if(o.blue)blueFlame(o);else shot(o)});fx.forEach(effect);
+  scene();if(xmas()){g.save();g.translate(cam.x-260,0);snowfall(520,FLOOR,40);g.restore()}P.forEach(p=>{if(!(p.dt>50))fighter(p)});if(mode==='story'&&P.length>2&&state!=='ko')headBars();hazards.forEach(hazard);shots.forEach(o=>{if(o.ball||o.snow){circle(o.x,o.y,o.r,'#fff');circle(o.x-2,o.y-2,o.r*.45,'#dbeeff')}else if(o.blue)blueFlame(o);else shot(o)});fx.forEach(effect);
   bits.forEach(b=>{g.globalAlpha=b.life/25;if(b.sq){g.fillStyle=b.c;g.fillRect(b.x-2,b.y-2,5,5)}else circle(b.x,b.y,2.3,b.c)});g.globalAlpha=1;
   g.font='400 18px Lalezar,Cairo';g.textAlign='center';texts.forEach(x=>{g.direction=x.s[0]==='-'||x.s[0]==='+'?'ltr':'rtl';g.fillStyle=x.c;g.fillText(x.s,x.x,x.y)});g.direction='rtl';
   g.restore();
@@ -1735,7 +1774,7 @@ function celebrate(){
  if(!prize)return;t++;g=pc;g.clearRect(0,0,220,180);
  for(let i=0;i<14;i++){const a=i*Math.PI/7+t/60;poly('#ffd54a33',[[110,95],[110+Math.cos(a)*140,95+Math.sin(a)*140],[110+Math.cos(a+.2)*140,95+Math.sin(a+.2)*140]])}
  g.save();g.translate(110,168);g.scale(2.2,2.2);g.translate(-110,-FLOOR);
- fighter({e:prize.n,look:prize.k?setLook(prize.k):{},bare:!!prize.k,x:110,y:FLOOR,dir:1,hp:100,hurt:0,cast:(t-prize.born)%90<14?14-(t-prize.born)%90:0,walk:0});g.restore();
+ fighter({e:prize.n,look:prize.look||(prize.k?setLook(prize.k):{}),bare:!!prize.k,x:110,y:FLOOR,dir:1,hp:100,hurt:0,cast:(t-prize.born)%90<14?14-(t-prize.born)%90:0,walk:0});g.restore();
  for(let i=0;i<34;i++){g.fillStyle=['#ffd54a','#ff6a2b','#2fb8ff','#7ccf5a','#ff7ab6'][i%5];g.fillRect((i*67)%220+Math.sin(t/12+i)*6,(i*41+t*1.6)%190-6,4,6)}
 }
 function loop(now){const gap=Math.min(100,now-last);acc+=gap;last=now;let n=0;while(acc>=16.66){step();acc-=16.66;n++}if(n){draw();celebrate();netTick()}
@@ -1785,7 +1824,7 @@ const wDel=path=>({delete:FBROOT+'/'+path});
 const errText=e=>e.code==='net'?'ما في اتصال بالإنترنت':/OPERATION_NOT_ALLOWED|ADMIN_ONLY/.test(e.message)?'الدخول «المجهول» مو مفعّل بـFirebase':e.code==='PERMISSION_DENIED'?'انرفض الطلب. تأكد من نشر قواعد الحماية':e.code==='RESOURCE_EXHAUSTED'?'خلصت حصة اليوم المجانية':'صار خطأ: '+e.code;
 
 const NAME_RE=/^[A-Za-z0-9_\u0621-\u064A]{3,14}$/;
-const myCard=(name)=>({name,key:name.toLowerCase(),bio:(save.bio||'').slice(0,120),avatar:avatar(),look:JSON.stringify(save.look||{}),level:level(),sets:save.sets.length+(save.chars.includes(10)?1:0),chars:save.chars.length,wins:save.mw||0,losses:save.ml||0});
+const myCard=(name)=>({name,key:name.toLowerCase(),bio:(save.bio||'').slice(0,120),avatar:avatar(),look:JSON.stringify(save.look||{}),level:level(),sets:save.sets.length+(save.frosty?1:0),chars:save.chars.length,wins:save.mw||0,losses:save.ml||0});
 async function claimName(name){
  if(!NAME_RE.test(name))throw fail('bad');
  await auth();const key=name.toLowerCase(),old=save.fb.key,taken=await fbGet('names/'+key);
